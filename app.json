@@ -1,0 +1,111 @@
+{
+  "expo": {
+    "name": "VILTRUM",
+    "slug": "viltrum",
+    "version": "0.5.0",
+    "scheme": "viltrum",
+    "orientation": "portrait",
+    "icon": "./assets/brand/icon.png",
+    "userInterfaceStyle": "automatic",
+    "backgroundColor": "#F4F4F5",
+    "ios": {
+      "bundleIdentifier": "com.viltrum.performance",
+      "supportsTablet": false,
+      "config": {
+        "usesNonExemptEncryption": false
+      },
+      "infoPlist": {
+        "UIBackgroundModes": [
+          "location"
+        ],
+        "NSLocationWhenInUseUsageDescription": "VILTRUM usa tu ubicación para dibujar el recorrido y medir distancia y ritmo mientras registras una actividad. La ruta se guarda solo en este iPhone.",
+        "NSLocationAlwaysAndWhenInUseUsageDescription": "Para que la carrera siga registrándose con el iPhone bloqueado o mientras usas otra app, VILTRUM necesita acceso a la ubicación también en segundo plano. Solo se usa mientras una actividad está en curso.",
+        "NSMotionUsageDescription": "VILTRUM puede usar el movimiento para mejorar la autopausa durante una actividad."
+      },
+      "icon": {
+        "light": "./assets/brand/icon.png",
+        "dark": "./assets/brand/icon-dark.png"
+      }
+    },
+    "android": {
+      "package": "com.viltrum.performance",
+      "permissions": [
+        "ACCESS_COARSE_LOCATION",
+        "ACCESS_FINE_LOCATION",
+        "ACCESS_BACKGROUND_LOCATION",
+        "FOREGROUND_SERVICE",
+        "FOREGROUND_SERVICE_LOCATION"
+      ]
+    },
+    "web": {
+      "bundler": "metro",
+      "output": "single",
+      "favicon": "./assets/brand/icon.png"
+    },
+    "plugins": [
+      [
+        "expo-router",
+        {
+          "asyncRoutes": {
+            "web": false,
+            "default": "development"
+          }
+        }
+      ],
+      "expo-sqlite",
+      "expo-font",
+      [
+        "expo-audio",
+        {
+          "microphonePermission": false,
+          "enableBackgroundPlayback": false,
+          "recordAudioAndroid": false
+        }
+      ],
+      "expo-secure-store",
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "VILTRUM usa tu ubicación para dibujar el recorrido y medir distancia y ritmo mientras registras una actividad. La ruta se guarda solo en este iPhone.",
+          "locationAlwaysAndWhenInUsePermission": "Para que la carrera siga registrándose con el iPhone bloqueado o mientras usas otra app, VILTRUM necesita acceso a la ubicación también en segundo plano. Solo se usa mientras una actividad está en curso.",
+          "isIosBackgroundLocationEnabled": true,
+          "isAndroidBackgroundLocationEnabled": true,
+          "isAndroidForegroundServiceEnabled": true
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "VILTRUM guarda las fotos de progreso que elijas solo en este iPhone.",
+          "cameraPermission": "Para hacer fotos de progreso que se guardan solo en este iPhone."
+        }
+      ],
+      [
+        "expo-notifications",
+        {
+          "sounds": [
+            "./assets/sounds/bell.wav",
+            "./assets/sounds/beep.wav",
+            "./assets/sounds/rest.wav"
+          ]
+        }
+      ],
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/brand/splash.png",
+          "imageWidth": 160,
+          "resizeMode": "contain",
+          "backgroundColor": "#F4F4F5",
+          "dark": {
+            "image": "./assets/brand/splash-dark.png",
+            "backgroundColor": "#141415"
+          }
+        }
+      ]
+    ],
+    "experiments": {
+      "typedRoutes": false
+    }
+  }
+}
