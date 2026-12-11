@@ -147,6 +147,8 @@ export async function wipeAllData() {
   await db.withTransactionAsync(async () => {
     for (const t of [...BACKUP_TABLES].reverse()) await db.execAsync(`DELETE FROM ${t};`);
     await db.execAsync('DELETE FROM active_state;');
+    await db.execAsync('DELETE FROM coach_messages;');
+    await db.execAsync('DELETE FROM coach_proposals;');
   });
   if (Platform.OS !== 'web') {
     try {

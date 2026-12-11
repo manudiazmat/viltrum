@@ -17,6 +17,7 @@ import { getDb } from '../db/client';
 import { initNotifications } from '../services/feedback';
 import { resumeTrackingAfterRestart } from '../services/tracking';
 import { useApp } from '../state/app';
+import { useSocial } from '../state/social';
 import { DialogHost, installWebAlert } from '../ui/DialogHost';
 import { Button, T } from '../ui/primitives';
 import { neu } from '../ui/theme/tokens';
@@ -37,6 +38,10 @@ export default function RootLayout() {
     getDb()
       .then(load)
       .then(() => resumeTrackingAfterRestart().catch(() => null))
+      .then(() => {
+        // Social is optional and never blocks the app: sign in and sync in the background.
+        void useSocial.getState().refresh();
+      })
       .catch((e: unknown) => setDbError(e instanceof Error ? e : new Error(String(e))));
   };
 
@@ -89,6 +94,9 @@ function Navigator() {
         <Stack.Screen name="train/gps/live" options={{ gestureEnabled: false, animation: 'fade' }} />
         <Stack.Screen name="train/combat" options={{ gestureEnabled: false }} />
         <Stack.Screen name="train/hiit" options={{ gestureEnabled: false }} />
+        <Stack.Screen name="social/profile" options={{ presentation: 'modal' }} />
+        <Stack.Screen name="social/add-friend" options={{ presentation: 'modal' }} />
+        <Stack.Screen name="social/new-group" options={{ presentation: 'modal' }} />
       </Stack>
     </>
   );

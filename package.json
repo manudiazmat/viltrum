@@ -1,10 +1,12 @@
 {
   "name": "viltrum",
-  "version": "0.5.0",
+  "version": "0.7.0",
   "main": "expo-router/entry",
   "dependencies": {
     "@expo-google-fonts/archivo": "^0.4.2",
     "@expo-google-fonts/inter": "^0.4.2",
+    "@react-native-async-storage/async-storage": "2.2.0",
+    "@supabase/supabase-js": "^2.120.0",
     "@types/leaflet": "^1.9.23",
     "expo": "~58.1.2",
     "expo-audio": "~58.0.12",
@@ -17,6 +19,7 @@
     "expo-font": "~58.0.12",
     "expo-haptics": "~58.0.8",
     "expo-image": "~58.0.19",
+    "expo-image-manipulator": "~58.0.16",
     "expo-image-picker": "~58.0.10",
     "expo-keep-awake": "~58.0.4",
     "expo-linking": "~58.0.17",

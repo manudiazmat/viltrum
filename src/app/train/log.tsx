@@ -2,13 +2,11 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Alert, KeyboardAvoidingView, Platform, View } from 'react-native';
 import { getPlanned } from '../../db/repos/plan';
-import { completeSession, createSession, currentBodyweight } from '../../db/repos/sessions';
-import { saveGpsSummary } from '../../db/repos/gps';
 import { parseDecimal } from '../../domain/format';
-import { estimateCalories } from '../../domain/gps';
 import { getSport } from '../../domain/sports';
-import { formatLongDate, fromISODate, isValidTime, todayISO } from '../../domain/time';
-import type { ISODate, SessionData } from '../../domain/types';
+import { formatLongDate, isValidTime, todayISO } from '../../domain/time';
+import type { ISODate } from '../../domain/types';
+import { logManualSession } from '../../features/manualLog';
 import { Screen, StackHeader } from '../../ui/layout';
 import { MonthGrid } from '../../ui/MonthGrid';
 import { Button, Card, Field, Press, Row, Spacer, T } from '../../ui/primitives';
@@ -51,30 +49,7 @@ export default function ManualLog() {
     const m = parseDecimal(minutes);
     if (!m || m <= 0) return Alert.alert('Falta la duración', 'Indica cuántos minutos duró.');
     if (time.trim() && !isValidTime(time)) return Alert.alert('Hora no válida', 'Usa el formato HH:MM.');
-    const start = fromISODate(date);
-    const [hh, mm] = (time.trim() || '12:00').split(':').map(Number);
-    start.setHours(hh, mm, 0, 0);
-    const startedAt = start.valueOf();
-    const durationSeconds = Math.round(m * 60);
-    const km = parseDecimal(distance);
-    let data: SessionData;
-    if (sport.category === 'strength') data = { kind: 'strength', routineId: null, routineName: '', currentExerciseIndex: 0 };
-    else if (sport.category === 'combat') data = { kind: 'combat', sessionType: 'bag', rounds: Number(rounds) || 0, roundSeconds: 180, restSeconds: 60, completedRounds: Number(rounds) || 0, technique: '' };
-    else if (sport.gps) data = { kind: 'gps', runType: 'manual', targetDistanceKm: null, targetTimeMin: null };
-    else if (sport.category === 'cardio') data = { kind: 'cardio', machine: sport.name, distanceKm: km, avgSpeedKmh: km ? Math.round((km / (m / 60)) * 10) / 10 : null, inclinePct: null, resistance: null, avgHr: null, intervals: [], hiitProtocolId: null };
-    else if (sport.category === 'recovery') data = { kind: 'recovery', exercises: [], areas: [], intensity: 2 };
-    else data = { kind: 'custom', activityId: sportId.replace('custom:', ''), values: {} };
-
-    const weight = await currentBodyweight();
-    const calories = estimateCalories({ met: sport.met, weightKg: weight, movingSeconds: durationSeconds, distanceM: sport.gps && km ? km * 1000 : undefined, kcalPerKgKm: sport.gps && sport.speedMetric === 'pace' ? (sportId === 'run' ? 1 : 0.65) : undefined });
-    const id = await createSession({ sportId, title: title.trim() || sport.name, data, plannedId: plannedId || null, startedAt, endedAt: startedAt + durationSeconds * 1000, durationSeconds, notes, calories, status: 'in_progress' });
-    if (sport.gps && km) {
-      await saveGpsSummary(
-        { sessionId: id, distanceM: km * 1000, movingSeconds: durationSeconds, elapsedSeconds: durationSeconds, avgPaceSecPerKm: durationSeconds / km, bestPaceSecPerKm: null, avgSpeedKmh: km / (m / 60), maxSpeedKmh: null, elevationGainM: parseDecimal(elev) ?? 0, elevationLossM: 0, routeId: null, pointCount: 0 },
-        [],
-      );
-    }
-    await completeSession(id, { endedAt: startedAt + durationSeconds * 1000 });
+    const id = await logManualSession({ sportId, title, date, time: time.trim() || null, minutes: m, distanceKm: parseDecimal(distance), rounds: Number(rounds) || 0, elevationM: parseDecimal(elev), notes, plannedId: plannedId || null });
     router.replace({ pathname: '/session/finish', params: { id } });
   };
 

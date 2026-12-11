@@ -284,6 +284,29 @@ export const MIGRATIONS: string[] = [
   `
   ALTER TABLE personal_records ADD COLUMN is_baseline INTEGER NOT NULL DEFAULT 0;
   `,
+  // v3 — conversation with the AI coach, kept only on this device
+  `
+  CREATE TABLE IF NOT EXISTS coach_messages (
+    id TEXT PRIMARY KEY NOT NULL,
+    role TEXT NOT NULL CHECK (role IN ('user', 'assistant')),
+    content TEXT NOT NULL,
+    created_at INTEGER NOT NULL
+  );
+  `,
+  // v4 — the coach can propose changes (Anthropic content blocks + one row per proposal)
+  `
+  ALTER TABLE coach_messages ADD COLUMN blocks TEXT;
+  CREATE TABLE IF NOT EXISTS coach_proposals (
+    tool_use_id TEXT PRIMARY KEY NOT NULL,
+    message_id TEXT NOT NULL,
+    name TEXT NOT NULL,
+    input TEXT NOT NULL,
+    summary TEXT NOT NULL,
+    status TEXT NOT NULL DEFAULT 'pending',
+    result TEXT,
+    updated_at INTEGER NOT NULL
+  );
+  `,
 ];
 
 export const SCHEMA_VERSION = MIGRATIONS.length;

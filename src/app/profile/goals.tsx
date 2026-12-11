@@ -101,7 +101,7 @@ export default function Goals() {
               </Row>
             ))}
             <T v="meta" tone="muted" style={{ marginTop: space.sm }}>
-              Sin rachas: una semana con descanso o lesión no borra nada. Cuenta la constancia a lo largo de las semanas.
+              Una semana con descanso o lesión no borra nada: cuenta la constancia a lo largo de las semanas. La racha diaria está en Social y los descansos del plan nunca la rompen.
             </T>
           </Card>
         </>

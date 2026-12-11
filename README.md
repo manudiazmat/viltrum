@@ -2,7 +2,7 @@
 
 App de entrenamiento para iPhone: planifica tu semana, entrena fuerza, boxeo, carrera con GPS, outdoor, cardio y recuperación, y mira cómo avanzas. Todo se guarda en el propio dispositivo.
 
-Versión 0.5.0 · React Native + Expo SDK 58.
+Versión 0.7.0 · React Native + Expo SDK 58.
 
 ## 0. Usarla desde GitHub en tu iPhone (versión web)
 
@@ -36,7 +36,7 @@ Requisitos: Node 20+ (probado con Node 22), npm, un Mac con Xcode 26+ **o** una 
 ```bash
 npm install
 npm run typecheck     # TypeScript estricto
-npm test              # 29 tests de lógica de dominio
+npm test              # 42 tests de lógica de dominio (incluidas las rachas)
 npx expo start --web  # vista previa en el navegador (sin mapas reales ni GPS en segundo plano)
 ```
 
@@ -67,7 +67,63 @@ Para instalar en un iPhone físico con EAS **hace falta una cuenta de Apple Deve
 
 ### Qué no necesita configuración
 - **Mapas**: Apple Maps vía `react-native-maps`; no requiere clave de API en iOS.
-- **Sin servidor**: no hay backend, cuentas ni claves.
+- **Sin servidor para lo básico**: planificar, registrar y ver el progreso funciona sin conexión, sin cuentas ni claves. Solo la pestaña Social necesita el servidor del apartado siguiente.
+
+## Social: perfiles, amigos, chats, rachas, entrenador IA y conector de Claude
+
+Lo que hay en la pestaña **Social**:
+
+- **Perfil por dispositivo**: nombre y foto. No pide correo ni contraseña: la app crea una cuenta anónima ligada al dispositivo. Si borras la app o cambias de iPhone, empiezas con un perfil nuevo.
+- **Amigos por código**: cada perfil tiene un código de 8 caracteres (p. ej. `DLHZ-R27F`). Al escribir el de otro, quedáis como amigos los dos a la vez y se crea vuestro chat.
+- **Chats**: uno por cada amigo, más grupos con varios amigos. Los mensajes llegan en tiempo real y la pestaña muestra un punto rojo si hay mensajes sin leer.
+- **Rachas**: una propia, que funciona sin conexión y aparece también en Hoy, y otra de pareja con cada amigo, que cuenta desde que os añadís. Suma cada día con un entreno; un **descanso planificado no la rompe**; un día sin nada la corta. La de pareja se mantiene si ese día los dos cumplís.
+- **Entrenador IA** (0.7): un chat con Claude que conoce tus entrenamientos recientes (con las series de fuerza), tu plan, tu plantilla, tus rutinas, tus objetivos y tu racha. Puede **proponer cambios** en el plan, la plantilla semanal, los entrenamientos hechos, las rutinas y los ejercicios, los objetivos, el perfil y el peso. Cada propuesta aparece como una tarjeta con **Aplicar** y **Descartar**, y nada cambia hasta que pulsas Aplicar. Tiene un límite de 40 preguntas al día por persona.
+- **Conector para la app de Claude** (0.7): desde la app de Claude del móvil (o la web, o la de escritorio) puedes consultar VILTRUM y pedirle cambios. Se activa en *Social › Conectar con la app de Claude*.
+
+Qué sale del dispositivo: tu nombre, tu foto, tus mensajes y **qué días entrenaste o descansaste** (para las rachas). Al usar el entrenador se envía un resumen de texto de tus entrenamientos; la conversación con él se guarda solo en el dispositivo. **Solo si activas el conector de Claude**, se guarda en tu servidor un resumen de tus entrenamientos (fechas, disciplinas, duración, distancia, series, plan, rutinas, objetivos y peso), que se borra al desactivarlo. Las rutas GPS, las fotos de progreso y el resto de medidas nunca salen del iPhone.
+
+### Activarlo (una vez, unos 10 minutos)
+
+1. Crea un proyecto gratuito en [supabase.com](https://supabase.com).
+2. *SQL Editor › New query*: pega el archivo `supabase/schema.sql` entero y pulsa *Run*. Se puede volver a ejecutar sin problema.
+3. *Authentication › Sign In / Providers*: activa **Allow anonymous sign-ins**.
+4. *Project Settings › API Keys*: copia la **URL del proyecto** y la **clave publishable** (o la *anon* de *Legacy API Keys*). Pégalas en `src/services/social/config.ts`. Las dos son públicas por diseño: lo que protege los datos son las reglas de `schema.sql`.
+5. Recompila: `npm run build:github` para la versión web de `docs/` y `npx expo run:ios --device` para el iPhone. Esta versión añade módulos nativos (`async-storage`, `image-manipulator`), así que la app nativa necesita una build nueva.
+
+**Entrenador IA** (opcional, de pago por uso en Anthropic):
+
+1. Crea una clave en [console.anthropic.com](https://console.anthropic.com).
+2. Despliega la función `supabase/functions/coach/index.ts` con el nombre **`coach`**, de una de estas dos formas:
+   - Desde la web: *Edge Functions › Deploy a new function › Via Editor*, pega el archivo y despliega.
+   - Desde el terminal:
+     ```bash
+     npx supabase login
+     npx supabase link --project-ref TU_REF
+     npx supabase functions deploy coach
+     npx supabase secrets set ANTHROPIC_API_KEY=sk-ant-...
+     ```
+3. Si la desplegaste desde la web, añade el secreto `ANTHROPIC_API_KEY` en *Edge Functions › Secrets*.
+4. Ajustes opcionales: `COACH_MODEL` (por defecto `claude-haiku-5-5`) y `COACH_DAILY_LIMIT` (por defecto `40`).
+
+**Conector para la app de Claude** (opcional; necesita una cuenta de claude.ai):
+
+1. Despliega la función `supabase/functions/mcp` con el nombre **`mcp`** y **sin verificación de JWT**. La app de Claude no tiene sesión de Supabase: se identifica con tu enlace personal.
+   - Desde el terminal: `npx supabase functions deploy mcp --no-verify-jwt`. Usa el `supabase/config.toml` incluido.
+   - Desde la web: crea la función con el código de `handler.ts`, `index.ts` y `../_shared/actions.ts`, y desactiva *Enforce JWT verification*.
+2. En VILTRUM: *Social › Conectar con la app de Claude* › activa el interruptor y copia el enlace.
+3. En **claude.ai desde el navegador** (o la app de escritorio): *Ajustes › Conectores › Añadir conector personalizado*. Pon el nombre «VILTRUM», pega el enlace y pulsa *Añadir*. Desde el móvil no se pueden añadir conectores nuevos, pero una vez añadido aparece también en la app de Claude del móvil.
+4. Prueba en la app de Claude: «¿Qué tengo esta semana en VILTRUM?» o «muéveme la pierna al jueves».
+
+Cómo funciona: el iPhone sube un resumen cada vez que cambias algo. Claude lo lee a través de la función `mcp`. Los cambios que pide Claude quedan en cola (tabla `coach_commands`) y VILTRUM los aplica en el iPhone: al momento si la app está abierta y, si no, al abrirla. En *Social › Conectar con la app de Claude* ves la lista de cambios hechos desde Claude y si se aplicaron. El enlace funciona como una contraseña: si se filtra, genera uno nuevo desde esa pantalla.
+
+### Límites conocidos
+
+- No hay notificaciones push de mensajes nuevos: se ven al abrir la app (punto rojo en Social).
+- Los cambios pedidos desde la app de Claude con VILTRUM cerrada se aplican al abrirla; Claude no puede despertar la app en el iPhone.
+- Las herramientas de lectura del conector cubren un año de entrenamientos y el plan de 4 semanas atrás a 8 semanas vista.
+- Supabase limita a 30 por hora y por IP la creación de perfiles anónimos.
+- La foto de perfil está en un bucket público con una ruta difícil de adivinar: quien tenga el enlace puede verla.
+- *Perfil › Borrar mi perfil social* elimina del servidor tu perfil, tu foto, tus amistades, tus chats directos y tus días de racha. Los grupos siguen existiendo para los demás.
 
 ## 3. Lo que debes probar tú en un iPhone real (no se ha podido hacer aquí)
 
@@ -106,7 +162,7 @@ src/
 
 **GPS**: `services/tracking.ts`. Tarea de `expo-task-manager` registrada al arrancar; cada lote de posiciones se filtra (precisión, duplicados, orden, velocidad imposible por deporte, *jitter* parado), aplica autopausa (con segmentos, para que la pausa no sume distancia) y se escribe directamente en SQLite. Distancia (haversine), tiempo en movimiento, parciales por km con interpolación, desnivel con histéresis, mejor ritmo por ventana de 400 m, mejores marcas 1/5/10/21/42 km, calorías estimadas y simplificación Douglas-Peucker para rutas favoritas. Si el usuario solo concede «Al usar la app», se usa un seguimiento en primer plano y se le avisa claramente.
 
-**Preparado para el futuro (no implementado, sin integraciones ficticias)**: sincronización en la nube y cuenta (ids UUID, `updated_at`, copias JSON con versión de esquema), Apple Health y Apple Watch (el modelo admite FC y métricas por disciplina; requieren módulos nativos), IA (nada se procesa fuera del iPhone). Su estado se muestra en *Perfil › Privacidad*.
+**Preparado para el futuro (no implementado, sin integraciones ficticias)**: sincronización en la nube y cuenta (ids UUID, `updated_at`, copias JSON con versión de esquema), Apple Health y Apple Watch (el modelo admite FC y métricas por disciplina; requieren módulos nativos). Su estado se muestra en *Perfil › Privacidad*. Desde 0.6 hay perfil social, chats, rachas y entrenador IA opcionales, y desde 0.7 un conector para la app de Claude (ver «Social»).
 
 ## 5. Diseño
 
@@ -154,7 +210,8 @@ Reparto de las skills pedidas:
 
 ### Pendientes o limitadas (con alternativa)
 - **Frecuencia cardíaca automática**: necesita HealthKit o un sensor BLE (módulo nativo). Hoy se puede introducir a mano en cardio.
-- **Apple Health / Apple Watch / nube / IA**: arquitectura preparada, sin implementar.
+- **Apple Health / Apple Watch / sincronización de entrenamientos**: arquitectura preparada, sin implementar.
+- **Notificaciones push de mensajes**: no hay; los mensajes nuevos se ven al abrir la app.
 - **Indicaciones por voz** durante la carrera: hay sonido y vibración por km; la voz requeriría `expo-speech`.
 - **Copias cifradas**: el JSON no va cifrado; se advierte en la pantalla. Alternativa: cifrado con contraseña en una versión futura.
 - **Live Activity / Dynamic Island** del temporizador: requiere una extensión nativa de widget.

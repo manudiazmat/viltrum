@@ -14,4 +14,5 @@ export const DEFAULT_SETTINGS: AppSettings = {
   privacyZoneRadiusM: 200,
   notifications: true,
   keepScreenAwake: true,
+  claudeConnector: false,
 };

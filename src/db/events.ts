@@ -14,6 +14,9 @@ export type ChangeTopic =
   | 'goals'
   | 'custom'
   | 'records'
+  | 'social'
+  | 'coach'
+  | 'claude'
   | 'all';
 
 type Listener = (topic: ChangeTopic) => void;

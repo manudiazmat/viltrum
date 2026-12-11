@@ -1,0 +1,9 @@
+# Ajustes de las funciones para la CLI de Supabase (supabase functions deploy).
+# La función «mcp» la llama la app de Claude, que no tiene sesión de Supabase:
+# se autentica con el enlace personal, así que no se verifica el JWT.
+
+[functions.coach]
+verify_jwt = true
+
+[functions.mcp]
+verify_jwt = false

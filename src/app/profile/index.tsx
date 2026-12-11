@@ -81,6 +81,12 @@ export default function Profile() {
       </Card>
 
       <Spacer h={space.xl} />
+      <SectionHeader title="Social" />
+      <Card pad={space.md}>
+        <ListRow title="Perfil social, amigos y chats" body="Tu nombre y foto para tus amigos, rachas y entrenador IA" onPress={() => router.push('/social')} />
+      </Card>
+
+      <Spacer h={space.xl} />
       <SectionHeader title="Objetivos" />
       <Card pad={space.md}>
         <ListRow title="Objetivos semanales y mensuales" body="Sesiones, distancia, tiempo, volumen o rounds" onPress={() => router.push('/profile/goals')} />
@@ -165,7 +171,7 @@ export default function Profile() {
       <View style={{ alignItems: 'center', gap: 6 }}>
         <Wordmark size="s" />
         <T v="micro" tone="muted">
-          Versión 0.5.0
+          Versión 0.7.0
         </T>
       </View>
     </Screen>

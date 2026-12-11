@@ -9,14 +9,16 @@ import { formatLongDate, greeting, relativeDayLabel, todayISO } from '../../doma
 import type { PlannedActivity } from '../../domain/types';
 import { metricsFor } from '../../features/sessionMetric';
 import { resumeRoute, startActivity, startPlanned } from '../../features/start';
+import { myStreak } from '../../features/streaks';
 import { loadWeek } from '../../features/week';
 import { useApp } from '../../state/app';
 import { useQuery } from '../../state/useQuery';
+import { StreakBadge } from '../../ui/Avatar';
 import { MarkBadge } from '../../ui/brand';
 import { DayStrip } from '../../ui/DayStrip';
 import { HeroCard } from '../../ui/HeroCard';
 import { Screen } from '../../ui/layout';
-import { Button, Card, IconButton, ProgressBar, Row, SectionHeader, Spacer, T } from '../../ui/primitives';
+import { Button, Card, IconButton, Press, ProgressBar, Row, SectionHeader, Spacer, T } from '../../ui/primitives';
 import { SessionRow } from '../../ui/SessionRow';
 import { ErrorState, Skeleton } from '../../ui/states';
 import { useTheme } from '../../ui/theme/ThemeProvider';
@@ -31,6 +33,7 @@ export default function Home() {
   const week = useQuery(() => loadWeek(today), [today], ['sessions', 'plan', 'goals', 'gps']);
   const next = useQuery(() => nextPlanned(today), [today], ['plan', 'sessions']);
   const metrics = useQuery(() => metricsFor(week.data?.recent ?? []), [week.data?.recent], ['sessions']);
+  const streak = useQuery(() => myStreak(today), [today], ['sessions', 'plan']);
 
   const w = week.data;
   const name = profile?.name ? `, ${profile.name}` : '';
@@ -51,7 +54,14 @@ export default function Home() {
             </T>
           </View>
         </Row>
-        <IconButton label="Perfil y ajustes" icon={<User size={20} color={c.ink} />} onPress={() => router.push('/profile')} />
+        <Row gap={space.xs}>
+          {streak.data && streak.data.days > 0 ? (
+            <Press haptic={false} onPress={() => router.push('/social')} accessibilityRole="button" accessibilityLabel={`Racha de ${streak.data.days} días${streak.data.atRisk ? ', pendiente hoy' : ''}. Ver Social`}>
+              <StreakBadge days={streak.data.days} atRisk={streak.data.atRisk} />
+            </Press>
+          ) : null}
+          <IconButton label="Perfil y ajustes" icon={<User size={20} color={c.ink} />} onPress={() => router.push('/profile')} />
+        </Row>
       </Row>
 
       {w?.inProgress.length ? <InProgress sessions={w.inProgress} /> : null}

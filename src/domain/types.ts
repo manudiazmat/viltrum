@@ -41,6 +41,8 @@ export interface AppSettings {
   privacyZoneRadiusM: number;
   notifications: boolean;
   keepScreenAwake: boolean;
+  /** Social › Conectar con la app de Claude: training summary mirrored to the person's Supabase. */
+  claudeConnector: boolean;
 }
 
 export interface ExerciseCategory {

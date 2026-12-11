@@ -33,9 +33,11 @@ Not a gym logger and not a running app: a single training record across discipli
 
 - Offline-first, local SQLite, export/import JSON backup with validation and de-duplication.
 - Double progression with a suggested load that the user must confirm; never automatic.
-- Rest is a planned state, never a broken streak. No artificial streaks.
+- Rest is a planned state, never a broken streak. Daily streaks exist since 0.6 (user request, 2026-12-11), personal and per pair of friends, and a planned rest day keeps them alive.
 - Background GPS needs a development build and a real iPhone to verify; it must not be claimed as working before that.
-- Future (architecture only, not implemented): cloud sync, account, Apple Health, Apple Watch, AI features.
+- Social (0.6, optional, Supabase): one anonymous profile per device with name and photo, friends by code, direct and group chats, shared streaks and an AI coach (Claude via an Edge Function). Without a configured server the app is unchanged and offline.
+- 0.7 (user request, 2026-12-11): the AI coach can propose changes to plan, template, sessions, routines, exercises, goals, profile and weight; each change is a card that applies only on «Aplicar». A remote MCP connector lets the Claude app (mobile, web, desktop) read a training summary the device mirrors to the person's Supabase and queue changes that the device applies. One action catalogue (`supabase/functions/_shared/actions.ts`) serves both.
+- Future (not implemented): cloud sync of training data, Apple Health, Apple Watch, push notifications for messages.
 
 ## Brand Commitments
 
@@ -43,7 +45,7 @@ Not a gym logger and not a running app: a single training record across discipli
 - Palette fixed by the brief: carbon #101114, #17191E, #202329, #292D35; imperial red #C83B43 (identity, used sparingly), dark red #8F252E; cold white #F4F4F2; grey #92959D; silver #B9BEC8.
 - Visual style: neumorphic, simple, clean and minimal; light is the default appearance and dark remains available (user decisions, 2026-12-09).
 - The user asked to use the Viltrumite Empire logo from Invincible; it is a protected mark and is not used. The VILTRUM mark is an original bold red V on a raised white disc (replaced the earlier chevron insignia at the user's request).
-- Simplicity first (user request): four labelled tabs, one obvious primary action per screen, plain Spanish names (no Upper/Lower, no English taglines).
+- Simplicity first (user request): labelled tabs (five since 0.6: Hoy, Entrenar, Plan, Progreso, Social), one obvious primary action per screen, plain Spanish names (no Upper/Lower, no English taglines).
 - Original geometric, symmetric badge. No Invincible logos, crests, characters or uniforms.
 - Structure and composition references: three app shots supplied by the user (Flexon home with day strip, session hero card and floating tab bar; a run-club concept with metric tiles over a map; a fitness home redesign). Nike marks in one reference are not to be used.
 
@@ -58,7 +60,7 @@ Not a gym logger and not a running app: a single training record across discipli
 1. Every number is real and comes from a recorded session.
 2. Intelligent consistency, not compulsive training: rest counts as part of the plan.
 3. Logging during exercise is one thumb and one glance.
-4. Private by default: routes and photos stay on the device.
+4. Private by default: routes, sets, measurements and progress photos stay on the device; Social shares only name, profile photo, messages and which days were training or rest.
 5. Say what is not built yet instead of faking it.
 
 ## Accessibility & Inclusion

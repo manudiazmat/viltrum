@@ -16,7 +16,9 @@ La art direction de design-taste-frontend (`true-black-flat`) prohibía sombras 
 ## Mark and navigation
 
 - Marca: un isotipo circular en relieve con tres ranuras verticales, claro u oscuro según el tema; sin lema ni descriptor.
-- Barra de pestañas flotante con 4 pestañas y su nombre visible bajo el icono; la activa queda hundida y en rojo.
+- Barra de pestañas flotante con 5 pestañas (Hoy, Entrenar, Plan, Progreso, Social) y su nombre visible bajo el icono; la activa queda hundida y en rojo. El ancho de cada pestaña se ajusta para caber en un iPhone de 375 pt. Un punto rojo sobre Social indica mensajes sin leer.
+- Rachas: una llama con el número en una cápsula hundida (`StreakBadge`); roja y rellena si hoy ya cuenta, gris si está pendiente. Fotos de perfil en un disco en relieve (`Avatar`), con iniciales si no hay foto.
+- Chat: burbujas propias en rojo a la derecha, ajenas en relieve a la izquierda.
 - Inicio: un único botón rojo «Empezar» en la tarjeta del día (sustituye al deslizador).
 
 ## Appearances
