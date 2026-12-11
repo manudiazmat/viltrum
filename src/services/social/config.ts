@@ -9,8 +9,8 @@
  * Without them the app works exactly as before, fully offline; the Social tab
  * explains that it isn't set up.
  */
-const URL = '';
-const KEY = '';
+const URL = 'https://wxritvwtgkozyvwhdzxo.supabase.co';
+const KEY = 'sb_publishable_fsev8FghGd0XkWyGMeR14A_vDCofKHD';
 
 export const SUPABASE_URL = (process.env.EXPO_PUBLIC_SUPABASE_URL || URL).trim().replace(/\/+$/, '');
 export const SUPABASE_KEY = (process.env.EXPO_PUBLIC_SUPABASE_KEY || KEY).trim();
